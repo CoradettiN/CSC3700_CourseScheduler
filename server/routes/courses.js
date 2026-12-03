@@ -4,6 +4,7 @@ const router = express.Router();
 const pool = require('../util/database');
 const { getCoursesWithPrereqs } = require('../util/courseData');
 const validateCourse = require('../util/validateCourse');
+const authenticateToken = require('../util/authenticateToken');
 
 // GET /api/courses -- all courses, each with a prerequisites array
 router.get('/courses', async (req, res) => {
@@ -34,7 +35,7 @@ router.get('/courses/:id', async (req, res) => {
 });
 
 // POST /api/courses -- create a course and its prerequisite rows
-router.post('/courses', async (req, res) => {
+router.post('/courses', authenticateToken, async (req, res) => {
     const validationError = validateCourse(req.body);
     if (validationError) {
         return res.status(400).json({ error: validationError });
@@ -68,7 +69,7 @@ router.post('/courses', async (req, res) => {
 });
 
 // PUT /api/courses/:id -- update a course and replace its prerequisites
-router.put('/courses/:id', async (req, res) => {
+router.put('/courses/:id', authenticateToken, async (req, res) => {
     const id = Number(req.params.id);
 
     const validationError = validateCourse(req.body);
@@ -108,7 +109,7 @@ router.put('/courses/:id', async (req, res) => {
 });
 
 // DELETE /api/courses/:id -- delete a course, return the deleted course
-router.delete('/courses/:id', async (req, res) => {
+router.delete('/courses/:id', authenticateToken, async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id)) {
         return res.status(404).json({ error: 'Course not found' });
